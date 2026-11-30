@@ -38,8 +38,8 @@
 
 ## 🛠 Development / 开发指南
 
-See [README-dev.md](./README-dev.md) for the dev server, CSP debugging, build and release flow.
-开发环境、CSP 调试、构建与发布流程见 [README-dev.md](./README-dev.md)。
+See [README-dev.md](./docs/README-dev.md) for the dev server, CSP debugging, build and release flow.
+开发环境、CSP 调试、构建与发布流程见 [README-dev.md](./docs/README-dev.md)。
 
 ## 🧬 Origin / 来源
 
