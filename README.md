@@ -16,23 +16,23 @@
 
 ### Jump bar / 主界面
 
-![Jump bar](demo/images/jumpbar.png)
+![Jump bar](docs/images/jumpbar.png)
 
 ### Settings / 设置界面
 
-![Settings](demo/images/settings.png)
+![Settings](docs/images/settings.png)
 
 ### Selection search / 划词搜索
 
-![Selection search](demo/images/selection-search.png)
+![Selection search](docs/images/selection-search.png)
 
 ### Image search / 图片搜图
 
-![Image search](demo/images/image-search.png)
+![Image search](docs/images/image-search.png)
 
 ###  Link actions / 链接操作
 
-![Link actions](demo/images/link-actions.png)
+![Link actions](docs/images/link-actions.png)
 
 
 
