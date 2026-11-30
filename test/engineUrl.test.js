@@ -5,6 +5,7 @@ import {
   faviconFromUrl,
   hostFromUrl,
   findKeywordUrl,
+  isSameSiteUrl,
   normalizeKeywordUrl,
   registrableDomain,
   searchTemplateFromUrl,
@@ -90,6 +91,24 @@ describe('hostFromUrl', () => {
   it('无主机名返回空串', () => {
     expect(hostFromUrl('')).toBe('');
     expect(hostFromUrl('http://')).toBe('');
+  });
+});
+
+describe('isSameSiteUrl', () => {
+  it('按可注册域名判断同一站点', () => {
+    expect(isSameSiteUrl('https://www.google.com/search?q=%s', 'www.google.com')).toBe(true);
+    expect(isSameSiteUrl('https://images.google.com/', 'google.com')).toBe(true);
+    expect(isSameSiteUrl('https://www.baidu.com/s?wd=%s', 'm.baidu.com')).toBe(true);
+  });
+
+  it('不同站点或缺少主机名时不匹配', () => {
+    expect(isSameSiteUrl('https://www.bing.com/search?q=%s', 'www.google.com')).toBe(false);
+    expect(isSameSiteUrl('', 'www.google.com')).toBe(false);
+    expect(isSameSiteUrl('https://www.google.com/', '')).toBe(false);
+  });
+
+  it('保留二级后缀差异', () => {
+    expect(isSameSiteUrl('https://www.example.com/', 'www.example.com.cn')).toBe(false);
   });
 });
 

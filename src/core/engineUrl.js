@@ -104,6 +104,22 @@ export function hostFromUrl(raw) {
     .replace(/^www\./, '');
 }
 
+/**
+ * 引擎链接是否指向当前站点。按可注册域名比较，
+ * 因此 www.google.com、images.google.com 与 google.com 都算同一站。
+ * @param {string} rawUrl 引擎链接
+ * @param {string} pageHost 当前页面的 hostname
+ */
+export function isSameSiteUrl(rawUrl, pageHost) {
+  const engineHost = hostFromUrl(rawUrl);
+  const host = String(pageHost || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\.$/, '');
+  if (!engineHost || !host) return false;
+  return registrableDomain(engineHost) === registrableDomain(host);
+}
+
 // ---------------------------------------------------------------------------
 // 搜索链接 -> 关键词占位符模板
 //

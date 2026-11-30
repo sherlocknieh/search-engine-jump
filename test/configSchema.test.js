@@ -19,7 +19,8 @@ describe('createDefaultConfig', () => {
 
   it('默认引擎为深拷贝，修改不会污染后续默认值', () => {
     const a = createDefaultConfig();
-    const [key] = Object.keys(a.engineList);
+    // 常用分类默认为空，取第一个有引擎的分类
+    const key = Object.keys(a.engineList).find((name) => a.engineList[name].length);
     const originalName = a.engineList[key][0].name;
 
     a.engineList[key][0].name = 'mutated';
@@ -27,12 +28,15 @@ describe('createDefaultConfig', () => {
     expect(createDefaultConfig().engineList[key][0].name).toBe(originalName);
   });
 
-  it('包含全部选项与默认引擎，操作与搜图分类置顶', () => {
+  it('包含全部选项与默认引擎，常用、操作与搜图分类置顶', () => {
     const config = createDefaultConfig();
     for (const key of OPTION_KEYS) expect(config).toHaveProperty(key);
     expect(Object.keys(config.engineList).length).toBeGreaterThan(0);
-    expect(config.engineCategories[0].slice(0, 2)).toEqual(['操作', 'actions']);
-    expect(config.engineCategories[1].slice(0, 2)).toEqual(['搜图', 'image']);
+    expect(config.engineCategories[0].slice(0, 2)).toEqual(['常用', 'common']);
+    expect(config.engineCategories[1].slice(0, 2)).toEqual(['操作', 'actions']);
+    expect(config.engineCategories[2].slice(0, 2)).toEqual(['搜图', 'image']);
+    // 常用分类默认留空，由用户填写自己的链接
+    expect(config.engineList.common).toEqual([]);
   });
 
   it('划词触发与跟随选区默认开启，紧凑与折叠默认关闭', () => {
@@ -65,7 +69,7 @@ describe('createDefaultConfig', () => {
     const config = createDefaultConfig();
     expect(config).not.toHaveProperty('imageSearch');
     // 搜图分类命名为「搜图」，默认紧跟在「操作」之后，默认不隐藏
-    expect(config.engineCategories[1]).toEqual(['搜图', 'image', true]);
+    expect(config.engineCategories[2]).toEqual(['搜图', 'image', true]);
     expect(config.engineList.image.length).toBeGreaterThan(0);
   });
 });
@@ -185,8 +189,10 @@ describe('normalizeConfig', () => {
       },
       defaults,
     );
-    expect(result.engineCategories[0].slice(0, 2)).toEqual(['操作', 'actions']);
-    expect(result.engineCategories[1].slice(0, 2)).toEqual(['搜图', 'image']);
+    expect(result.engineCategories[0].slice(0, 2)).toEqual(['常用', 'common']);
+    expect(result.engineCategories[1].slice(0, 2)).toEqual(['操作', 'actions']);
+    expect(result.engineCategories[2].slice(0, 2)).toEqual(['搜图', 'image']);
+    expect(result.engineList.common).toEqual([]);
     expect(result.engineList.actions.map((engine) => engine.action)).toEqual([
       'copy',
       'cut',
@@ -356,13 +362,31 @@ describe('normalizeConfig', () => {
       },
       defaults,
     );
-    // 补回的搜图分类紧跟在「操作」之后
-    expect(result.engineCategories.slice(0, 3).map(([, key]) => key)).toEqual([
+    // 补回的常用分类排最前，搜图分类紧跟在「操作」之后
+    expect(result.engineCategories.slice(0, 4).map(([, key]) => key)).toEqual([
+      'common',
       'actions',
       'image',
       'web',
     ]);
     expect(result.engineList.image).toEqual(defaults.engineList.image);
+  });
+
+  it('旧配置缺少常用分类时补回并保留已有引擎', () => {
+    const result = normalizeConfig(
+      {
+        engineCategories: [['搜索', 'web', true]],
+        engineList: {
+          web: [],
+          common: [{ name: '常用站', url: 'https://a.test/?q=%s' }],
+        },
+      },
+      defaults,
+    );
+    expect(result.engineCategories[0].slice(0, 2)).toEqual(['常用', 'common']);
+    expect(result.engineList.common).toEqual([
+      { name: '常用站', url: 'https://a.test/?q=%s' },
+    ]);
   });
 
   it('已有搜图分类时保留用户排序，不再强制置顶', () => {
@@ -377,7 +401,12 @@ describe('normalizeConfig', () => {
       },
       defaults,
     );
-    expect(result.engineCategories.map(([, key]) => key)).toEqual(['actions', 'web', 'image']);
+    expect(result.engineCategories.map(([, key]) => key)).toEqual([
+      'common',
+      'actions',
+      'web',
+      'image',
+    ]);
   });
 
   it('用户清空搜图引擎后保持为空，不强行补回', () => {

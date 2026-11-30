@@ -19,7 +19,7 @@
   1. 命令一边 watch 构建自包含产物到 `.dev/build/`，一边起本地服务
      （默认 `http://127.0.0.1:5180`），并用系统默认浏览器打开
      `http://127.0.0.1:5180/install.user.js`（不是 VS Code 内部浏览器）。
-     脚本管理器接管后直接弹出安装框，确认安装 `server:SearchEngineJump++` 即可；
+     脚本管理器接管后直接弹出安装框，确认安装 `server:search-engine-jump` 即可；
      它与正式版共存，共用同一份配置，宿主 id 也不冲突。
   2. 之后每次打开/刷新页面，脚本都会从本地服务拉取最新产物；
      改完代码等终端里重建完成后刷新页面即可，没有 HMR、也不会自动刷新。
@@ -51,7 +51,7 @@
   nub run release --dry-run
   ```
 
-  发布成功后, 源码、`vite.config.js` 中的版本号与 `dist/SearchEngineJump++.user.js`
+  发布成功后, 源码、`vite.config.js` 中的版本号与 `dist/search-engine-jump.user.js`
   在同一个提交里, 并附带 `vYYYY.MM.DD.HHmm` 标签。
 
   每次提交都必须走这条命令: 发布脚本本身就是提交入口, 不要先 `git commit` 再补发布。

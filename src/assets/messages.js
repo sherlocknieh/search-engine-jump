@@ -375,6 +375,7 @@ export const messages = {
  * 用户自定义的分类名保持原样。
  */
 export const DEFAULT_CATEGORY_NAMES = {
+  common: { 'zh-CN': '常用', en: 'Favorites' },
   web: { 'zh-CN': '搜索', en: 'Search' },
   user1792793062676: { 'zh-CN': 'AI', en: 'AI' },
   video: { 'zh-CN': '影视', en: 'Video' },

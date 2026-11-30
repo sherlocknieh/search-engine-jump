@@ -79,8 +79,11 @@ export const BUILTIN_CATEGORY_KEY = 'actions';
 /** 内置的图片搜索分类键名：供右键图片搜图使用，缺失时自动补回 */
 export const IMAGE_CATEGORY_KEY = 'image';
 
-/** 内置分类不能删除，也不提供分类编辑入口；引擎内容与排序仍可调整 */
-const BUILTIN_CATEGORY_KEYS = [BUILTIN_CATEGORY_KEY, IMAGE_CATEGORY_KEY];
+/** 内置的常用分类键名：条目直接平铺在跳转条上，缺失时自动补回 */
+export const COMMON_CATEGORY_KEY = 'common';
+
+/** 内置分类不能删除；引擎内容、分类名与排序仍可调整 */
+const BUILTIN_CATEGORY_KEYS = [BUILTIN_CATEGORY_KEY, IMAGE_CATEGORY_KEY, COMMON_CATEGORY_KEY];
 
 export function isBuiltinCategory(category) {
   return BUILTIN_CATEGORY_KEYS.includes(category?.key);

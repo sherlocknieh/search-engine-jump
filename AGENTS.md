@@ -7,7 +7,7 @@
 
 ```bash
 nub run dev            # 调试（watch 构建自包含产物 + 本地服务，管理器直连拉取）
-                       # 安装的用户脚本叫 server:SearchEngineJump++，改完代码手动刷新
+                       # 安装的用户脚本叫 server:search-engine-jump，改完代码手动刷新
 nub run build          # 只重新构建 dist，不动版本号
 nub run lint           # ESLint
 nub run test           # Vitest（happy-dom，仅测 JS 模块，不编译 .vue）
@@ -32,7 +32,7 @@ src/main.js                 只做装配
 - **SPA 路由**：`app/urlChange.js` 监听 `urlchange`，规则未变且 `barMounted` 时不重建，只刷新 `settings.activeRule`。
 - **重启**：设置保存后 `SettingPanel.vue` → `lifecycle.restart()`（整棵 Vue 应用重建）。
 - **多实例**：开发版/正式版用不同 host id 共存，层叠偏移在 `core/shadowDom.js`；
-  调试脚本统一 `@name` 为 `server:SearchEngineJump++`，重复安装共用这个安装位，
+  调试脚本统一 `@name` 为 `server:search-engine-jump`，重复安装共用这个安装位，
   同一角色被两个实例同时运行时，后启动的实例检测到同 id 宿主来自别的安装，直接跳过挂载。
 - **划词条独立**：`float` 宿主是独立 Vue 应用，划词/长按操作模式只影响它，站点内嵌条保持原位。
 
@@ -251,9 +251,13 @@ src/main.js                 只做装配
   提示还要在宽度/条目变化后重判，见 `JumpBar.startHintTracking`
 - 所有配置读写必须经过 `configSchema` / `configData`，避免多处解释不一致
 - 新增默认引擎：`src/data/engines.json`；新增站点适配：`src/data/sites/`
-- 内置分类（`actions` / `image`）不可删除、不提供分类编辑入口，`isBuiltinCategory` 统一判断；
-  `image` 分类缺失时由 `normalizeConfig` 补回并插在「操作」之后（默认配置里「操作」占首位），
-  已有分类则保留用户拖拽出的排序；它始终视为显示、只出现在图片模式（`isBarCategoryVisible`）
+- 内置分类（`common` / `actions` / `image`）不可删除，`isBuiltinCategory` 统一判断；
+  `common`（常用）缺失时由 `normalizeConfig` 补回并排在最前，默认留空由用户填链接，
+  其引擎在普通跳转条上直接平铺（`JumpBar.categories` 的 `flat` 标记），不套分类下拉；
+  `image` 分类缺失时补回并插在「操作」之后，已有分类则保留用户拖拽出的排序；
+  它始终视为显示、只出现在图片模式（`isBarCategoryVisible`）
+- 普通跳转条会隐藏当前站点对应的搜索引擎图标（`engineUrl.isSameSiteUrl` 按可注册域名比较），
+  上下文操作条不隐藏，避免图片站连带藏掉自己的搜图引擎
 - 删除操作默认走 `useUndoDelete`（可撤销）
 - 触屏长按划词由浏览器接管手势：事件顺序是 `pointerdown → selectstart → contextmenu →
   selectionchange → pointercancel`，没有 `pointerup`/`mouseup`，唯一那次 `selectionchange`

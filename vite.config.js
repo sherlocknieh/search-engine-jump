@@ -22,12 +22,12 @@ export default defineConfig({
     vueStyleToShadow(), // 使vue组件样式能注入 ShadowRoot
     monkey({
       entry: 'src/main.js',
-      build: { fileName: 'SearchEngineJump++.user.js' },
+      build: { fileName: 'search-engine-jump.user.js' },
       userscript: {
         // 调试构建用 server: 前缀，与正式版各占一个安装位、可共存
-        name: devBundle ? 'server:SearchEngineJump++' : 'SearchEngineJump++',
+        name: devBundle ? 'server:search-engine-jump' : 'search-engine-jump',
         namespace: 'https://github.com/sherlocknieh/',
-        version: '2026.11.28.2022',
+        version: '2026.12.01.0152',
         author: 'sherlocknieh & MUTED64 & iqxin & 锐经 & NLF(初始作者)',
         description: {
           '': '多引擎快捷跳转 + 划词搜索 + 右键搜图 + 链接标题复制',

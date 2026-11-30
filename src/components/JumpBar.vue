@@ -42,8 +42,13 @@ import {
   isSelectionGesture,
   trackSelectionPointer,
 } from '../core/selectionGesture.js';
-import { isBarCategoryVisible, BUILTIN_CATEGORY_KEY, IMAGE_CATEGORY_KEY } from '../core/configData.js';
-import { findKeywordUrl } from '../core/engineUrl.js';
+import {
+  isBarCategoryVisible,
+  BUILTIN_CATEGORY_KEY,
+  COMMON_CATEGORY_KEY,
+  IMAGE_CATEGORY_KEY,
+} from '../core/configData.js';
+import { findKeywordUrl, isSameSiteUrl } from '../core/engineUrl.js';
 import { isInlineImageAddress } from '../core/imageSearch.js';
 import {
   actionTargetHint,
@@ -251,6 +256,15 @@ const imageSearchable = computed(
   () => !(isImageContext.value && isInlineImageAddress(contextAction.keyword)),
 );
 
+// 普通跳转条隐去当前站点自己的搜索引擎图标：已经在这个站上，没必要再跳回本站。
+// 上下文操作条（长按/右键）保留全部条目，否则图片站会连带藏掉自己的搜图引擎。
+const pageHost = typeof window !== 'undefined' ? window.location?.hostname || '' : '';
+
+function hidesCurrentSiteEngine(engine) {
+  if (isContextAction.value) return false;
+  return isSameSiteUrl(engine.url, pageHost);
+}
+
 const categories = computed(() => {
   const list = data.engineCategories
     // 普通跳转条永不显示「搜图」，上下文操作条只显示命中的分类与「操作」动作
@@ -269,6 +283,8 @@ const categories = computed(() => {
       const contextActions = key === BUILTIN_CATEGORY_KEY && isContextAction.value;
       let engines = (data.engineList[key] || [])
         .filter((engine) => !engine.disable && isActionAvailableInMode(actionMode, engine.action))
+        // 当前站点自己的搜索引擎在普通跳转条上自动隐藏
+        .filter((engine) => !hidesCurrentSiteEngine(engine))
         // 触发条件可在设置里逐项勾选；普通跳转条按当前关键词来源判断
         .filter(
           (engine) =>
@@ -299,7 +315,8 @@ const categories = computed(() => {
         );
       }
 
-      return { name: localizeCategoryName(name, key), key, engines };
+      // 常用分类的条目直接平铺在条上，不折叠进分类下拉
+      return { name: localizeCategoryName(name, key), key, engines, flat: key === COMMON_CATEGORY_KEY };
     })
     .filter((category) => category.engines.length);
 
@@ -1154,7 +1171,18 @@ onBeforeUnmount(() => {
         @scroll.passive="updateScrollHints"
       >
         <template v-for="category in categories" :key="category.key">
-          <template v-if="inlineStyleBlocked">
+          <!-- 常用分类：引擎直接平铺在条上，不显示分类触发项与下拉面板 -->
+          <template v-if="category.flat">
+            <EngineItem
+              v-for="engine in category.engines"
+              :key="engine.url + engine.name"
+              :engine="engine"
+              :compact="compactBar"
+              :hint="engine.hint || ''"
+              @jump="onJump"
+            />
+          </template>
+          <template v-else-if="inlineStyleBlocked">
             <span v-if="!compactBar" class="sej-category-title">
               {{ category.name }}
             </span>

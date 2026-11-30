@@ -10,7 +10,7 @@ defineProps({
   dragCtx: { type: Object, default: null },
   copyTargetCi: { type: Number, default: null },
   displayName: { type: String, required: true },
-  // 内置分类（搜图 / 操作）：隐藏删除按钮，排序仍可调整
+  // 内置分类（常用 / 搜图 / 操作）：隐藏删除按钮，排序仍可调整
   hideDelete: { type: Boolean, default: false },
   // 内置分类不提供类别编辑入口
   hideEdit: { type: Boolean, default: false },

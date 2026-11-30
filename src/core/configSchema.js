@@ -9,6 +9,7 @@ import { normalizeLanguage } from '../assets/i18n.js';
 import {
   ACTION_ENGINE_DEFAULTS,
   BUILTIN_CATEGORY_KEY,
+  COMMON_CATEGORY_KEY,
   DEFAULT_OPEN_TARGET,
   IMAGE_CATEGORY_KEY,
   isPlainObject,
@@ -124,6 +125,8 @@ export function normalizeConfig(raw, defaults) {
   ensureBuiltinActions(categories, engineList);
   // 搜图分类是右键搜图的入口，同样始终存在
   ensureImageCategory(categories, engineList);
+  // 常用分类的条目直接平铺在跳转条上，旧配置缺少时补回（内容留空，由用户填写）
+  ensureCommonCategory(categories, engineList, rawList, defaults);
   // 搜图分类只在图片模式下出现，不参与普通跳转条的显示开关，始终视为显示
   for (const category of categories) {
     if (category[1] === IMAGE_CATEGORY_KEY) category[2] = true;
@@ -214,6 +217,35 @@ function ensureImageCategory(categories, engineList) {
   engineList[IMAGE_CATEGORY_KEY] = (defaultConfig.engineList[IMAGE_CATEGORY_KEY] || []).map(
     (engine) => ({ ...engine }),
   );
+}
+
+/**
+ * 保证「常用」分类存在：它是内置分类，条目直接平铺在跳转条上。
+ * 默认留空，由用户添加自己的链接；旧配置缺少时补回并排在最前——
+ * 常用条目本来就该在跳转条开头，用户仍可拖拽调整分类顺序。
+ */
+function ensureCommonCategory(categories, engineList, rawList, defaults) {
+  const defaultCategory = defaultConfig.engineCategories.find(
+    ([, key]) => key === COMMON_CATEGORY_KEY,
+  );
+  if (categories.some(([, key]) => key === COMMON_CATEGORY_KEY)) {
+    if (!engineList[COMMON_CATEGORY_KEY]) engineList[COMMON_CATEGORY_KEY] = [];
+    return;
+  }
+
+  // engineList 在这之前只处理了已在 engineCategories 里的键，
+  // 旧配置可能保留着 common 的引擎内容，补分类时一并接回来
+  const engines =
+    rawList && Array.isArray(rawList[COMMON_CATEGORY_KEY])
+      ? rawList[COMMON_CATEGORY_KEY].map(normalizeEngine).filter(Boolean)
+      : (defaults.engineList[COMMON_CATEGORY_KEY] || []).map((engine) => ({ ...engine }));
+
+  categories.unshift([
+    defaultCategory?.[0] || COMMON_CATEGORY_KEY,
+    COMMON_CATEGORY_KEY,
+    defaultCategory?.[2] ?? true,
+  ]);
+  engineList[COMMON_CATEGORY_KEY] = engines;
 }
 
 /**

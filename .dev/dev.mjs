@@ -14,7 +14,7 @@ import path from 'node:path';
 import { Script } from 'node:vm';
 
 const root = path.resolve(import.meta.dirname, '..');
-const bundlePath = path.join(root, '.dev', 'build', 'SearchEngineJump++.user.js');
+const bundlePath = path.join(root, '.dev', 'build', 'search-engine-jump.user.js');
 
 function readPort() {
   const flag = process.argv.indexOf('--port');
@@ -100,12 +100,12 @@ const installHtml = `<!DOCTYPE html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <title>SearchEngineJump++ 调试脚本</title>
+    <title>search-engine-jump 调试脚本</title>
     <style>body{font:14px/1.6 system-ui,sans-serif;margin:40px;max-width:40em}a{color:#2563eb}</style>
   </head>
   <body>
-    <h1>SearchEngineJump++ 调试脚本</h1>
-    <p>点击安装 <a href="/install.user.js">install.user.js</a>（脚本名为 server:SearchEngineJump++，与正式版共存）。</p>
+    <h1>search-engine-jump 调试脚本</h1>
+    <p>点击安装 <a href="/install.user.js">install.user.js</a>（脚本名为 server:search-engine-jump，与正式版共存）。</p>
     <p>安装后每次打开/刷新页面都会拉取最新构建产物；改完代码手动刷新即可。</p>
   </body>
 </html>`;

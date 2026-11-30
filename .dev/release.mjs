@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_PATH = path.join(root, 'vite.config.js');
-const DIST_PATH = path.join(root, 'dist/SearchEngineJump++.user.js');
+const DIST_PATH = path.join(root, 'dist/search-engine-jump.user.js');
 const VERSION_PATTERN = /(userscript:\s*\{[\s\S]*?version:\s*')([^']+)(')/;
 
 const argv = process.argv.slice(2);

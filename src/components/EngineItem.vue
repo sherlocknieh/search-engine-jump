@@ -76,7 +76,9 @@ function hideTip() {
   white-space: nowrap;
 }
 
+/* 平铺在滚动区里的条目（常用分类）与分类下拉里的条目共用同一视觉规格 */
 #sej-container > .sej-engine,
+#sej-container .sej-scroll > .sej-engine,
 #sej-container .sej-category > .sej-engine {
   height: 30px;
   padding: 0 11px;
