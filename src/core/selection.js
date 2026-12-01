@@ -70,6 +70,22 @@ export function findShadowSelection(doc = document) {
 }
 
 /**
+ * 克隆当前选区的范围。
+ * 点击跳转条会让页面选区折叠，之后只有这份快照能还原出与 Ctrl+C 相同的选区，
+ * 浏览器才会按原生规则生成剪贴板内容（公式保留 MathML，文字不被转成数学斜体）。
+ * @param {Selection | null} selection
+ * @returns {Range | null}
+ */
+export function cloneSelectionRange(selection) {
+  if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
+  try {
+    return selection.getRangeAt(0).cloneRange();
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
  * 把页面上某个元素内部的文字变成浏览器选区（右键链接「选中链接标题」用）。
  * 选区落到真实 DOM 上，之后可以直接 Ctrl+C 或沿用系统操作；元素不可选时返回 false。
  * @param {Element | null} el 要选中的元素

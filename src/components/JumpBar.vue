@@ -33,7 +33,12 @@ import {
   isActionEngine,
   performEngineAction,
 } from '../core/jump.js';
-import { getSelectedText, getSelectionInfo, getEditableSelection } from '../core/selection.js';
+import {
+  getSelectedText,
+  getSelectionInfo,
+  getEditableSelection,
+  cloneSelectionRange,
+} from '../core/selection.js';
 import {
   currentClickDetail,
   currentGestureId,
@@ -164,6 +169,9 @@ let resolvedStyle = '';
 
 // 「剪切」只作用于可编辑内容：记下这次划词/搜索框里选中的范围，点条目时按它删除
 let cutSource = null;
+// 划词时的选区快照：点击跳转条会让页面选区折叠，复制要靠它还原选区，
+// 让浏览器按 Ctrl+C 的规则生成剪贴板内容（公式保留 MathML，不被转成数学斜体）
+let selectionRange = null;
 // 指针已按在跳转条上：随后输入框失焦引起的选区变化不再清空待剪切内容
 let cutPinned = false;
 // 供条目显隐与悬停提示使用的选区文字，没有可剪切内容时「剪切」不出现
@@ -364,6 +372,10 @@ function getActionTarget(engine) {
     const cut = cutSource || readCutSource();
     if (cut) return { text: cut.text, cut };
   }
+  // 复制页面文字带上划词快照：交给浏览器原生复制才能与 Ctrl+C 一致
+  if (engine?.action === 'copy' && isSelectSearch.value && selectionRange) {
+    return { text: selectionText.value, range: selectionRange };
+  }
   return getCurrentKeyword();
 }
 
@@ -384,7 +396,7 @@ function actionToastKey(action, ok) {
  * 选中标题后可以直接继续搜索或复制，而不用再划一次词。
  */
 function enterSelectionMode() {
-  const text = getSelectedText({ includeInput: data.selectSearchInInput });
+  const { text, selection } = getSelectionInfo({ includeInput: data.selectSearchInInput });
   if (!text) return false;
   // 先摘下上下文锚点：关闭命中状态时监听据此判断已不是新的长按目标，不会再把浮层收起
   contextTarget.value = null;
@@ -392,8 +404,9 @@ function enterSelectionMode() {
   isContextAction.value = false;
   closeContextAction();
   selectionText.value = text;
+  selectionRange = cloneSelectionRange(selection);
   refreshCutSource();
-  refreshAnchor(document.getSelection());
+  refreshAnchor(selection ?? document.getSelection());
   showFloatBar();
   return true;
 }
@@ -442,6 +455,7 @@ watch(
     isContextAction.value = Boolean(mode);
     if (mode) {
       selectionText.value = '';
+      selectionRange = null;
       refreshAnchor(null);
       showFloatBar();
       return;
@@ -825,6 +839,7 @@ function hideFloatBar() {
   barVisible.value = false;
   shownKeyword = '';
   activeSelection = null;
+  selectionRange = null;
   iconFullSize = null;
   iconOpenHeight.value = 0;
   clearCutSource();
@@ -909,6 +924,8 @@ function onSelectionChange(e) {
   }
   selectionText.value = text;
   activeSelection = selection;
+  // 克隆选区供「复制」使用：点击跳转条后页面选区会折叠，届时读不到原范围
+  selectionRange = cloneSelectionRange(selection);
   // 只有落在输入框/可编辑区域里的选区才允许剪切，页面普通文字不出现「剪切」
   refreshCutSource();
   refreshAnchor(selection);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cloneSelectionRange,
   findShadowSelection,
   getEditableSelection,
   getElementSelectionText,
@@ -156,6 +157,30 @@ describe('getEditableSelection', () => {
       text: '富文本',
       range: 'cloned-range',
     });
+  });
+});
+
+describe('cloneSelectionRange', () => {
+  it('复制划词时的范围，点击后仍能还原', () => {
+    const cloned = { id: 'cloned' };
+    const range = { cloneRange: () => cloned };
+    const selection = { isCollapsed: false, rangeCount: 1, getRangeAt: () => range };
+    expect(cloneSelectionRange(selection)).toBe(cloned);
+  });
+
+  it('折叠选区、空选区或读取失败时返回 null', () => {
+    expect(cloneSelectionRange(null)).toBe(null);
+    expect(cloneSelectionRange({ isCollapsed: true, rangeCount: 1 })).toBe(null);
+    expect(cloneSelectionRange({ isCollapsed: false, rangeCount: 0 })).toBe(null);
+    expect(
+      cloneSelectionRange({
+        isCollapsed: false,
+        rangeCount: 1,
+        getRangeAt: () => {
+          throw new Error('跨 Shadow DOM 的范围');
+        },
+      }),
+    ).toBe(null);
   });
 });
 

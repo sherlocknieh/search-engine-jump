@@ -121,6 +121,45 @@ describe('动作引擎', () => {
     expect(openInTab).not.toHaveBeenCalled();
   });
 
+  it('复制页面选区时交给浏览器原生复制，保留公式等富文本', async () => {
+    const p = document.createElement('p');
+    p.textContent = 'a2+b2=c2';
+    document.body.appendChild(p);
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    const execCommand = vi.fn(() => true);
+    const originalExec = document.execCommand;
+    document.execCommand = execCommand;
+    try {
+      expect(await performEngineAction({ action: 'copy' }, { text: 'a2+b2=c2', range })).toBe(true);
+      expect(execCommand).toHaveBeenCalledWith('copy');
+      // 复制时先把划词快照还原成页面选区，浏览器才会按原生规则序列化
+      expect(document.getSelection().toString()).toBe('a2+b2=c2');
+      // 原生复制已经写入剪贴板，不能再被纯文本覆盖
+      expect(writeText).not.toHaveBeenCalled();
+    } finally {
+      document.execCommand = originalExec;
+      p.remove();
+    }
+  });
+
+  it('原生复制不可用时退回纯文本', async () => {
+    const p = document.createElement('p');
+    p.textContent = 'hello';
+    document.body.appendChild(p);
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    const originalExec = document.execCommand;
+    document.execCommand = vi.fn(() => false);
+    try {
+      expect(await performEngineAction({ action: 'copy' }, { text: 'hello', range })).toBe(true);
+      expect(writeText).toHaveBeenCalledWith('hello');
+    } finally {
+      document.execCommand = originalExec;
+      p.remove();
+    }
+  });
+
   it('剪切输入框里选中的文字：先写入剪贴板，再从输入框删除', async () => {
     const el = document.createElement('input');
     el.value = 'hello world';

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            search-engine-jump
 // @namespace       https://github.com/sherlocknieh/
-// @version         2026.12.01.0152
+// @version         2026.12.02.0151
 // @author          sherlocknieh & MUTED64 & iqxin & 锐经 & NLF(初始作者)
 // @description     多引擎快捷跳转 + 划词搜索 + 右键搜图 + 链接标题复制
 // @description:en  Quick multi-engine jump, selection search, right-click image search, and link title copy.
@@ -7198,6 +7198,35 @@
 			return false;
 		}
 	}
+	function copySelection(range) {
+		if (!range || range.collapsed || !range.startContainer?.isConnected) return false;
+		if (typeof document === "undefined" || typeof document.execCommand !== "function") return false;
+		const root = range.startContainer.getRootNode?.();
+		const selection = typeof root?.getSelection === "function" ? root.getSelection() : document.getSelection?.();
+		if (!selection) return false;
+		const saved = [];
+		for (let i = 0; i < selection.rangeCount; i += 1) try {
+			saved.push(selection.getRangeAt(i).cloneRange());
+		} catch (e) {}
+		selection.removeAllRanges();
+		try {
+			selection.addRange(range);
+		} catch (e) {
+			saved.forEach((item) => selection.addRange(item));
+			return false;
+		}
+		let ok;
+		try {
+			ok = document.execCommand("copy");
+		} catch (e) {
+			ok = false;
+		}
+		if (!ok && saved.length) {
+			selection.removeAllRanges();
+			saved.forEach((item) => selection.addRange(item));
+		}
+		return ok;
+	}
 	async function copyText(text) {
 		const value = String(text ?? "");
 		if (!value) return false;
@@ -7249,6 +7278,14 @@
 		};
 		scan(scope);
 		return hit;
+	}
+	function cloneSelectionRange(selection) {
+		if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
+		try {
+			return selection.getRangeAt(0).cloneRange();
+		} catch (e) {
+			return null;
+		}
 	}
 	function selectElementText(el) {
 		if (!el || el.nodeType !== 1) return false;
@@ -7491,7 +7528,8 @@
 			url: target,
 			image: "",
 			element: null,
-			cut: null
+			cut: null,
+			range: null
 		};
 		const text = typeof target?.text === "string" ? target.text : "";
 		return {
@@ -7499,13 +7537,17 @@
 			url: typeof target?.url === "string" && target.url ? target.url : text,
 			image: typeof target?.image === "string" ? target.image : "",
 			element: target?.element || null,
-			cut: target?.cut && typeof target.cut === "object" ? target.cut : null
+			cut: target?.cut && typeof target.cut === "object" ? target.cut : null,
+			range: target?.range && typeof target.range.cloneRange === "function" ? target.range : null
 		};
 	}
 	async function performEngineAction(engine, target, defaultTarget = DEFAULT_OPEN_TARGET) {
 		const action = normalizeEngineAction(engine?.action);
 		const source = normalizeActionTarget(target);
-		if (action === "copy") return copyText(source.text);
+		if (action === "copy") {
+			if (source.range && copySelection(source.range)) return true;
+			return copyText(source.text);
+		}
 		if (action === "cut") {
 			if (!source.cut?.text || !await copyText(source.cut.text)) return false;
 			return removeEditableSelection(source.cut);
@@ -9382,6 +9424,7 @@
 			let insertPosition = "beforeend";
 			let resolvedStyle = "";
 			let cutSource = null;
+			let selectionRange = null;
 			let cutPinned = false;
 			const cutText = ref("");
 			function keywordInputElement() {
@@ -9514,6 +9557,10 @@
 						cut
 					};
 				}
+				if (engine?.action === "copy" && isSelectSearch.value && selectionRange) return {
+					text: selectionText.value,
+					range: selectionRange
+				};
 				return getCurrentKeyword();
 			}
 			const ACTION_TOAST_KEYS = {
@@ -9538,15 +9585,16 @@
 				return ok ? keys.ok : keys.fail;
 			}
 			function enterSelectionMode() {
-				const text = getSelectedText({ includeInput: data.selectSearchInInput });
+				const { text, selection } = getSelectionInfo({ includeInput: data.selectSearchInInput });
 				if (!text) return false;
 				contextTarget.value = null;
 				contextMode.value = "";
 				isContextAction.value = false;
 				closeContextAction();
 				selectionText.value = text;
+				selectionRange = cloneSelectionRange(selection);
 				refreshCutSource();
-				refreshAnchor(document.getSelection());
+				refreshAnchor(selection ?? document.getSelection());
 				showFloatBar();
 				return true;
 			}
@@ -9580,6 +9628,7 @@
 				isContextAction.value = Boolean(mode);
 				if (mode) {
 					selectionText.value = "";
+					selectionRange = null;
 					refreshAnchor(null);
 					showFloatBar();
 					return;
@@ -9846,6 +9895,7 @@
 				barVisible.value = false;
 				shownKeyword = "";
 				activeSelection = null;
+				selectionRange = null;
 				iconFullSize = null;
 				iconOpenHeight.value = 0;
 				clearCutSource();
@@ -9893,6 +9943,7 @@
 				}
 				selectionText.value = text;
 				activeSelection = selection;
+				selectionRange = cloneSelectionRange(selection);
 				refreshCutSource();
 				refreshAnchor(selection);
 				showFloatBar();

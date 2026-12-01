@@ -84,6 +84,11 @@ src/main.js                 只做装配
     页面普通文字删不掉，划词条只在输入框/contenteditable 里出现「剪切」，
     站点内嵌条只剪自己搜索框里的选区。指针按在跳转条上时先记下选区
     （`JumpBar.pinCutSource`），否则按下导致输入框失焦后就读不到了
+  - 「复制」优先走浏览器原生复制：划词时 `JumpBar` 用 `cloneSelectionRange` 克隆 Range，
+    点条目时 `core/clipboard.js` 的 `copySelection` 还原选区再 `execCommand('copy')`，
+    结果与 Ctrl+C 完全一致——KaTeX/MathML 公式保留富文本与原始字符；
+    直接用 `Selection.toString()` 会把公式里的 `a` 转成数学斜体 `𝑎`，也没有 HTML。
+    快照失效（站点重渲染）或原生复制失败时退回 `copyText`
 - 当前站点适配：`data/matchRule.js` 按 host 建索引 → `JumpBar` 决定输入框与插入点
 - 点击分类直接搜索（`clickCategoryJumpFirst`）：`EngineCategory.onTriggerClick` 展开面板时把分类
   第一个引擎交给 `jump`，「操作」分类同样直接执行（`JumpBar.onJump` → `performEngineAction`）；
@@ -286,3 +291,14 @@ src/main.js                 只做装配
 - 发布前会跑 lint/test，改完先本地 `nub run test`
 - 包管理已切到 nub（`nub.lock` 仍是 pnpm v9 格式）：安装/新增依赖用 `nub install` / `nub add`，
   执行本地 CLI 用 `nubx`；`packageManager` 已指向 nub，`pnpm` 会被拦下（`ERR_PNPM_OTHER_PM_EXPECTED`）
+
+## 自动记录
+
+- 每轮改动完成后，询问是否把获得的新信息、新状态写入文档。
+
+## 自动提交
+
+- 仅 git 仓库适用；当前目录不是 git 仓库时跳过提交询问。
+- 每轮改动完成后弹窗询问是否提交。
+- 提交前确认会话外改动；有则先问用户如何处理（仅本轮 / 一起 / 分批）。
+- 仓库有发布脚本时走发布脚本，不先单独 `git commit`。

@@ -74,6 +74,53 @@ export async function copyImage(url) {
   }
 }
 
+/**
+ * 用浏览器自己的复制命令复制一个 Range，结果与用户按 Ctrl+C 完全一致。
+ *
+ * 直接写 `Selection.toString()` 只是纯文本，且 KaTeX 等公式会把 MathML 里的
+ * 字母转成数学斜体（`a` → `𝑎`）；原生复制保留页面原始字符与富文本，
+ * 公式粘贴到 Word/Google Docs 里仍是公式。点击跳转条时页面选区已经折叠，
+ * 调用方需要传入划词时克隆下来的 Range。
+ * @param {Range | null} range 选区快照
+ */
+export function copySelection(range) {
+  if (!range || range.collapsed || !range.startContainer?.isConnected) return false;
+  if (typeof document === 'undefined' || typeof document.execCommand !== 'function') return false;
+  // Shadow DOM 内的选区属于对应 ShadowRoot，文档选区被钳制后无法还原
+  const root = range.startContainer.getRootNode?.();
+  const selection =
+    typeof root?.getSelection === 'function' ? root.getSelection() : document.getSelection?.();
+  if (!selection) return false;
+  const saved = [];
+  for (let i = 0; i < selection.rangeCount; i += 1) {
+    try {
+      saved.push(selection.getRangeAt(i).cloneRange());
+    } catch (e) {
+      // 跨 Shadow DOM 等异常范围直接丢弃
+    }
+  }
+  selection.removeAllRanges();
+  try {
+    selection.addRange(range);
+  } catch (e) {
+    // 范围属于其他文档/根节点时无法还原，交给调用方退回纯文本
+    saved.forEach((item) => selection.addRange(item));
+    return false;
+  }
+  let ok;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  if (!ok && saved.length) {
+    // 复制失败时把用户原来的选区还回去，别让快照把它替换掉
+    selection.removeAllRanges();
+    saved.forEach((item) => selection.addRange(item));
+  }
+  return ok;
+}
+
 export async function copyText(text) {
   const value = String(text ?? '');
   if (!value) return false;

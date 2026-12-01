@@ -6,7 +6,7 @@ import {
   normalizeEngineTarget,
 } from './configData.js';
 import { findKeywordUrl } from './engineUrl.js';
-import { copyImage, copyText } from './clipboard.js';
+import { copyImage, copySelection, copyText } from './clipboard.js';
 import { selectLinkTitle } from './linkAction.js';
 import { removeEditableSelection } from './selection.js';
 
@@ -73,18 +73,19 @@ export function isActionEngine(engine) {
  * 动作引擎的目标内容：普通跳转只有一段文字，上下文操作条另有打开地址、
  * 可复制的图片，以及「选中链接标题」需要的链接元素；
  * 「剪切」额外带上可编辑选区（输入框 start/end 或 contenteditable 的 Range）。
- * @param {string | { text?: string, url?: string, image?: string, element?: Element | null, cut?: object | null }} target
+ * @param {string | { text?: string, url?: string, image?: string, element?: Element | null, cut?: object | null, range?: Range | null }} target
  */
 function normalizeActionTarget(target) {
   if (typeof target === 'string') {
-    return { text: target, url: target, image: '', element: null, cut: null };
+    return { text: target, url: target, image: '', element: null, cut: null, range: null };
   }
   const text = typeof target?.text === 'string' ? target.text : '';
   const url = typeof target?.url === 'string' && target.url ? target.url : text;
   const image = typeof target?.image === 'string' ? target.image : '';
   const element = target?.element || null;
   const cut = target?.cut && typeof target.cut === 'object' ? target.cut : null;
-  return { text, url, image, element, cut };
+  const range = target?.range && typeof target.range.cloneRange === 'function' ? target.range : null;
+  return { text, url, image, element, cut, range };
 }
 
 /**
@@ -93,12 +94,17 @@ function normalizeActionTarget(target) {
  * copyImage 复制图片本身（取不到时复制图片地址），
  * copyImageUrl / copyLinkUrl 复制地址，copyLinkText 复制链接标题，
  * selectLinkText 选中页面上的链接标题，open / openImage 把链接或图片地址打开。
- * @param {string | { text?: string, url?: string, image?: string, element?: Element | null, cut?: object | null }} target 复制/打开用的内容
+ * @param {string | { text?: string, url?: string, image?: string, element?: Element | null, cut?: object | null, range?: Range | null }} target 复制/打开用的内容
  */
 export async function performEngineAction(engine, target, defaultTarget = DEFAULT_OPEN_TARGET) {
   const action = normalizeEngineAction(engine?.action);
   const source = normalizeActionTarget(target);
-  if (action === 'copy') return copyText(source.text);
+  if (action === 'copy') {
+    // 页面文字优先交给浏览器原生复制：与 Ctrl+C 完全一致，保留公式的 MathML 与样式。
+    // 快照失效（站点重渲染、选区已不存在）或浏览器拒绝时退回纯文本写入
+    if (source.range && copySelection(source.range)) return true;
+    return copyText(source.text);
+  }
   if (action === 'cut') {
     // 先确认写进剪贴板再删除：复制失败时不能把输入框里的内容弄丢
     if (!source.cut?.text || !(await copyText(source.cut.text))) return false;
