@@ -68,4 +68,5 @@
 
 ## 项目索引
 
-模块职责、启动/跳转/设置/图标等调用链路，以及「常见任务 → 该读哪些文件」，见根目录 [AGENTS.md](./AGENTS.md)。
+模块职责、启动/跳转/设置/图标等调用链路，以及「常见任务 → 该读哪些文件」，见根目录 [AGENTS.md](../AGENTS.md)；
+详细子文档见 [architecture/](./architecture/) 与 [guides/](./guides/)。
