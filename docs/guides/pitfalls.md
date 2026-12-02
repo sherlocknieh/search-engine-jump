@@ -20,7 +20,8 @@
   `image` 分类缺失时补回并插在「操作」之后，已有分类则保留用户拖拽出的排序；
   它始终视为显示、只出现在图片模式（`isBarCategoryVisible`）
 - 普通跳转条会隐藏当前站点对应的搜索引擎图标（`engineUrl.isSameSiteUrl` 按可注册域名比较），
-  上下文操作条不隐藏，避免图片站连带藏掉自己的搜图引擎
+  可用选项 `hideCurrentSiteEngines`（设置里的「隐藏本站搜索」）关闭；上下文操作条始终不隐藏，
+  避免图片站连带藏掉自己的搜图引擎
 - 删除操作默认走 `useUndoDelete`（可撤销）
 - 触屏长按划词由浏览器接管手势：事件顺序是 `pointerdown → selectstart → contextmenu → selectionchange → pointercancel`，
   没有 `pointerup`/`mouseup`，唯一那次 `selectionchange` 发生在指针仍按下期间。划词条与懒启动都必须额外在

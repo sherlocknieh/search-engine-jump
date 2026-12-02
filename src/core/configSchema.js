@@ -30,6 +30,7 @@ export const OPTION_KEYS = [
   'selectionCompact',
   'selectionIcon',
   'clickCategoryJumpFirst',
+  'hideCurrentSiteEngines',
   'defaultOpenTarget',
   'language',
 ];
@@ -67,6 +68,8 @@ export function createDefaultConfig() {
     selectionIcon: false,
     // 点击分类默认展开面板并用第一个引擎直接搜索当前关键词
     clickCategoryJumpFirst: true,
+    // 跳转条默认隐藏指向当前站点的引擎，避免重复跳回本站
+    hideCurrentSiteEngines: true,
     // 搜索条默认居中显示，优先于站点的横向对齐
     center: false,
     // 引擎未单独设置打开方式时，默认在新标签页打开

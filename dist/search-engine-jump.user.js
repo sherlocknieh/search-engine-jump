@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            search-engine-jump
 // @namespace       https://github.com/sherlocknieh/
-// @version         2026.12.02.0156
+// @version         2026.12.02.2121
 // @author          sherlocknieh & MUTED64 & iqxin & 锐经 & NLF(初始作者)
 // @description     多引擎快捷跳转 + 划词搜索 + 右键搜图 + 链接标题复制
 // @description:en  Quick multi-engine jump, selection search, right-click image search, and link title copy.
@@ -5568,6 +5568,8 @@
 			"settings.selectionIconTip": "划词后只显示一个图标，鼠标悬浮时展开搜索条",
 			"settings.clickCategoryJumpFirst": "点击分类直接搜索",
 			"settings.clickCategoryJumpFirstTip": "点击分类展开面板的同时，直接用第一个引擎搜索当前关键词；「操作」分类会直接执行第一个操作",
+			"settings.hideCurrentSiteEngines": "隐藏本站搜索",
+			"settings.hideCurrentSiteEnginesTip": "跳转条不显示指向当前站点的搜索引擎；长按/右键操作条不受影响",
 			"settings.center": "搜索条居中",
 			"settings.centerTip": "搜索条始终居中显示",
 			"settings.imageToggleHint": "长按/右键图片即可搜图；搜图引擎不会出现在文字搜索条，显示开关对它无效",
@@ -5734,6 +5736,8 @@
 			"settings.selectionIconTip": "Show a single icon above the selected text/link; hover it to expand the search bar",
 			"settings.clickCategoryJumpFirst": "Click category to search",
 			"settings.clickCategoryJumpFirstTip": "Clicking a category opens its list and runs the first engine right away; the Actions category runs its first action",
+			"settings.hideCurrentSiteEngines": "Hide this site’s engines",
+			"settings.hideCurrentSiteEnginesTip": "Hide engines that point to the current site in the jump bar; long-press/right-click actions are unaffected",
 			"settings.center": "Center search bar",
 			"settings.centerTip": "Always center the jump bar",
 			"settings.imageToggleHint": "Long-press or right-click an image to search; image engines never appear in the text search bar, so this switch has no effect",
@@ -6111,6 +6115,7 @@
 		"selectionCompact",
 		"selectionIcon",
 		"clickCategoryJumpFirst",
+		"hideCurrentSiteEngines",
 		"defaultOpenTarget",
 		"language"
 	];
@@ -6136,6 +6141,7 @@
 			selectionCompact: false,
 			selectionIcon: false,
 			clickCategoryJumpFirst: true,
+			hideCurrentSiteEngines: true,
 			center: false,
 			defaultOpenTarget: DEFAULT_OPEN_TARGET,
 			language: "auto",
@@ -9501,6 +9507,7 @@
 			const imageSearchable = computed(() => !(isImageContext.value && isInlineImageAddress(contextAction.keyword)));
 			const pageHost = typeof window !== "undefined" ? window.location?.hostname || "" : "";
 			function hidesCurrentSiteEngine(engine) {
+				if (!data.hideCurrentSiteEngines) return false;
 				if (isContextAction.value) return false;
 				return isSameSiteUrl(engine.url, pageHost);
 			}
@@ -11833,11 +11840,11 @@
 		key: 2,
 		class: "sej-preview-size"
 	};
-	var _hoisted_22 = {
+	var _hoisted_22$1 = {
 		key: 3,
 		class: "sej-preview-state"
 	};
-	var _hoisted_23 = ["title"];
+	var _hoisted_23$1 = ["title"];
 	var _hoisted_24 = {
 		key: 5,
 		class: "sej-preview-state"
@@ -12092,12 +12099,12 @@
 									onClick: _cache[5] || (_cache[5] = withModifiers(() => {}, ["stop"]))
 								}, toDisplayString(step.url), 9, _hoisted_20$1),
 								step.status === "ok" && step.size ? (openBlock(), createElementBlock("span", _hoisted_21$1, toDisplayString(step.size), 1)) : createCommentVNode("", true),
-								step.status === "failed" && step.reason ? (openBlock(), createElementBlock("span", _hoisted_22, toDisplayString(step.reason), 1)) : step.status === "ok" ? (openBlock(), createElementBlock("span", {
+								step.status === "failed" && step.reason ? (openBlock(), createElementBlock("span", _hoisted_22$1, toDisplayString(step.reason), 1)) : step.status === "ok" ? (openBlock(), createElementBlock("span", {
 									key: 4,
 									class: normalizeClass(["sej-preview-state sej-preview-icon", { "is-selected": step.url === unref(pickedUrl) }]),
 									title: step.url !== unref(pickedUrl) ? unref(t)("engine.stepUse") : unref(t)("engine.stepOk"),
 									innerHTML: ICON_SELECT
-								}, null, 10, _hoisted_23)) : (openBlock(), createElementBlock("span", _hoisted_24, toDisplayString(unref(t)(unref(STEP_STATUS_TEXT)[step.status])), 1))
+								}, null, 10, _hoisted_23$1)) : (openBlock(), createElementBlock("span", _hoisted_24, toDisplayString(unref(t)(unref(STEP_STATUS_TEXT)[step.status])), 1))
 							], 42, _hoisted_17$1);
 						}), 128)), unref(extractorUrl) ? (openBlock(), createElementBlock("a", {
 							key: 0,
@@ -12733,10 +12740,12 @@
 	var _hoisted_15 = ["title"];
 	var _hoisted_16 = ["checked"];
 	var _hoisted_17 = ["title"];
-	var _hoisted_18 = ["value"];
-	var _hoisted_19 = { value: "_blank" };
-	var _hoisted_20 = { value: "_background" };
-	var _hoisted_21 = { value: "_self" };
+	var _hoisted_18 = ["checked"];
+	var _hoisted_19 = ["title"];
+	var _hoisted_20 = ["value"];
+	var _hoisted_21 = { value: "_blank" };
+	var _hoisted_22 = { value: "_background" };
+	var _hoisted_23 = { value: "_self" };
 	var _sfc_main$3 = {
 		__name: "SettingsOptions",
 		props: { options: {
@@ -12755,7 +12764,7 @@
 					"aria-expanded": expanded.value,
 					onClick: _cache[0] || (_cache[0] = ($event) => expanded.value = !expanded.value)
 				}, [
-					_cache[10] || (_cache[10] = createStaticVNode("<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"></path><circle cx=\"9\" cy=\"6\" r=\"2\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"15\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"8\" cy=\"18\" r=\"2\" fill=\"currentColor\" stroke=\"none\"></circle></svg>", 1)),
+					_cache[11] || (_cache[11] = createStaticVNode("<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"></path><circle cx=\"9\" cy=\"6\" r=\"2\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"15\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"></circle><circle cx=\"8\" cy=\"18\" r=\"2\" fill=\"currentColor\" stroke=\"none\"></circle></svg>", 1)),
 					createTextVNode(" " + toDisplayString(unref(t)("settings.options")) + " ", 1),
 					(openBlock(), createElementBlock("svg", {
 						class: normalizeClass(["sej-options-arrow", { "is-open": expanded.value }]),
@@ -12768,7 +12777,7 @@
 						"stroke-linecap": "round",
 						"stroke-linejoin": "round",
 						"aria-hidden": "true"
-					}, [..._cache[9] || (_cache[9] = [createBaseVNode("path", { d: "m6 9 6 6 6-6" }, null, -1)])], 2))
+					}, [..._cache[10] || (_cache[10] = [createBaseVNode("path", { d: "m6 9 6 6 6-6" }, null, -1)])], 2))
 				], 8, _hoisted_2$1), createBaseVNode("div", {
 					id: "sej-options-list",
 					class: normalizeClass(["sej-options-list", { "is-open": expanded.value }])
@@ -12830,17 +12839,25 @@
 						onChange: _cache[7] || (_cache[7] = ($event) => emit("update-option", "clickCategoryJumpFirst", $event.target.checked))
 					}, null, 40, _hoisted_16)])], 8, _hoisted_15),
 					createBaseVNode("span", {
+						id: "xin-hideCurrentSiteEngines",
+						title: unref(t)("settings.hideCurrentSiteEnginesTip")
+					}, [createBaseVNode("label", null, [createTextVNode(toDisplayString(unref(t)("settings.hideCurrentSiteEngines")), 1), createBaseVNode("input", {
+						type: "checkbox",
+						checked: __props.options.hideCurrentSiteEngines,
+						onChange: _cache[8] || (_cache[8] = ($event) => emit("update-option", "hideCurrentSiteEngines", $event.target.checked))
+					}, null, 40, _hoisted_18)])], 8, _hoisted_17),
+					createBaseVNode("span", {
 						id: "xin-defaultOpenTarget",
 						title: unref(t)("settings.defaultOpenTargetTip")
 					}, [createBaseVNode("label", null, [createTextVNode(toDisplayString(unref(t)("settings.defaultOpenTarget")) + " ", 1), createBaseVNode("select", {
 						class: "sej-language-select",
 						value: __props.options.defaultOpenTarget,
-						onChange: _cache[8] || (_cache[8] = ($event) => emit("update-option", "defaultOpenTarget", $event.target.value))
+						onChange: _cache[9] || (_cache[9] = ($event) => emit("update-option", "defaultOpenTarget", $event.target.value))
 					}, [
-						createBaseVNode("option", _hoisted_19, toDisplayString(unref(t)("settings.defaultOpenTargetBlank")), 1),
-						createBaseVNode("option", _hoisted_20, toDisplayString(unref(t)("settings.defaultOpenTargetBackground")), 1),
-						createBaseVNode("option", _hoisted_21, toDisplayString(unref(t)("settings.defaultOpenTargetSelf")), 1)
-					], 40, _hoisted_18)])], 8, _hoisted_17)
+						createBaseVNode("option", _hoisted_21, toDisplayString(unref(t)("settings.defaultOpenTargetBlank")), 1),
+						createBaseVNode("option", _hoisted_22, toDisplayString(unref(t)("settings.defaultOpenTargetBackground")), 1),
+						createBaseVNode("option", _hoisted_23, toDisplayString(unref(t)("settings.defaultOpenTargetSelf")), 1)
+					], 40, _hoisted_20)])], 8, _hoisted_19)
 				], 2)]);
 			};
 		}

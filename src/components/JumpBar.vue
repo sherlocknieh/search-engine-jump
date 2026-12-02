@@ -269,6 +269,7 @@ const imageSearchable = computed(
 const pageHost = typeof window !== 'undefined' ? window.location?.hostname || '' : '';
 
 function hidesCurrentSiteEngine(engine) {
+  if (!data.hideCurrentSiteEngines) return false;
   if (isContextAction.value) return false;
   return isSameSiteUrl(engine.url, pageHost);
 }

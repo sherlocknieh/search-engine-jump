@@ -138,6 +138,18 @@ const expanded = ref(false);
             @change="emit('update-option', 'clickCategoryJumpFirst', $event.target.checked)"
         /></label>
       </span>
+      <span
+        id="xin-hideCurrentSiteEngines"
+        :title="t('settings.hideCurrentSiteEnginesTip')"
+      >
+        <label
+          >{{ t('settings.hideCurrentSiteEngines')
+          }}<input
+            type="checkbox"
+            :checked="options.hideCurrentSiteEngines"
+            @change="emit('update-option', 'hideCurrentSiteEngines', $event.target.checked)"
+        /></label>
+      </span>
       <span id="xin-defaultOpenTarget" :title="t('settings.defaultOpenTargetTip')">
         <label
           >{{ t('settings.defaultOpenTarget') }}

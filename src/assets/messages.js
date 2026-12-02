@@ -43,6 +43,9 @@ export const messages = {
     'settings.clickCategoryJumpFirst': '点击分类直接搜索',
     'settings.clickCategoryJumpFirstTip':
       '点击分类展开面板的同时，直接用第一个引擎搜索当前关键词；「操作」分类会直接执行第一个操作',
+    'settings.hideCurrentSiteEngines': '隐藏本站搜索',
+    'settings.hideCurrentSiteEnginesTip':
+      '跳转条不显示指向当前站点的搜索引擎；长按/右键操作条不受影响',
     'settings.center': '搜索条居中',
     'settings.centerTip': '搜索条始终居中显示',
     'settings.imageToggleHint':
@@ -225,6 +228,9 @@ export const messages = {
     'settings.clickCategoryJumpFirst': 'Click category to search',
     'settings.clickCategoryJumpFirstTip':
       'Clicking a category opens its list and runs the first engine right away; the Actions category runs its first action',
+    'settings.hideCurrentSiteEngines': 'Hide this site’s engines',
+    'settings.hideCurrentSiteEnginesTip':
+      'Hide engines that point to the current site in the jump bar; long-press/right-click actions are unaffected',
     'settings.center': 'Center search bar',
     'settings.centerTip': 'Always center the jump bar',
     'settings.imageToggleHint':
