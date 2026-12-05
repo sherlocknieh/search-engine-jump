@@ -1,10 +1,10 @@
 // ==UserScript==
-// @name            Search-Engine-Jumper
+// @name            Search Engines Jumper
 // @namespace       https://github.com/sherlocknieh/
 // @version         2026.12.02.2121
 // @author          sherlocknieh & MUTED64 & iqxin & 锐经 & NLF(初始作者)
 // @description     多引擎快捷跳转 + 划词搜索 + 右键搜图 + 链接标题复制
-// @description:en  Quick multi-engine jump, selection search, right-click image search, and link title copy.
+// @description:en  Quick multi-engines jump, selection search, right-click image search, and link title copy.
 // @license         MIT
 // @icon            data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiNGRkZGRkYiLz4NCiAgPHBhdGggZD0iTTE4LjggMTguOCAyNC4yIDI0LjIiIHN0cm9rZT0iIzVGNjM2OCIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8ZyBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjMuMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDEzLjUgMTMuNSkiPg0KICAgIDxjaXJjbGUgY3g9IjEzLjUiIGN5PSIxMy41IiByPSI3LjIiIHN0cm9rZT0iIzQyODVGNCIgc3Ryb2tlLWRhc2hhcnJheT0iMTEuMzEgMzMuOTMiLz4NCiAgICA8Y2lyY2xlIGN4PSIxMy41IiBjeT0iMTMuNSIgcj0iNy4yIiBzdHJva2U9IiMzNEE4NTMiIHN0cm9rZS1kYXNoYXJyYXk9IjExLjMxIDMzLjkzIg0KICAgICAgICAgICAgc3Ryb2tlLWRhc2hvZmZzZXQ9Ii0xMS4zMSIvPg0KICAgIDxjaXJjbGUgY3g9IjEzLjUiIGN5PSIxMy41IiByPSI3LjIiIHN0cm9rZT0iI0ZCQkMwNSIgc3Ryb2tlLWRhc2hhcnJheT0iMTEuMzEgMzMuOTMiDQogICAgICAgICAgICBzdHJva2UtZGFzaG9mZnNldD0iLTIyLjYyIi8+DQogICAgPGNpcmNsZSBjeD0iMTMuNSIgY3k9IjEzLjUiIHI9IjcuMiIgc3Ryb2tlPSIjRUE0MzM1IiBzdHJva2UtZGFzaGFycmF5PSIxMS4zMSAzMy45MyINCiAgICAgICAgICAgIHN0cm9rZS1kYXNob2Zmc2V0PSItMzMuOTMiLz4NCiAgPC9nPg0KPC9zdmc+DQo=
 // @match           *://*/*

@@ -9,7 +9,7 @@
 
 **Install / 安装**
 
-- https://github.com/sherlocknieh/search-engine-jumper/raw/main/dist/search-engine-jumper.user.js
+- https://github.com/sherlocknieh/search-engines-jumper/raw/main/dist/search-engines-jumper.user.js
 - https://greasyfork.org/zh-CN/scripts/602191
 
 ## 📷 Screenshots / 新版效果
@@ -46,6 +46,6 @@ See [README-dev.md](./docs/README-dev.md) for the dev server, CSP debugging, bui
 > Rebuilt with Vue 3 from MUTED64's SearchEngineJumpPlus, with numerous fixes and a much simpler, cleaner, faster UI. MIT licensed.
 > Vue 3 重构自 MUTED64 的 [SearchEngineJumpPlus](https://github.com/MUTED64/SearchEngineJumpPlus)，修复诸多问题并大幅简化、美化与优化。MIT 许可。
 
-Repo / 仓库: https://github.com/sherlocknieh/search-engine-jumper
+Repo / 仓库: https://github.com/sherlocknieh/search-engines-jumper
 
 ---
