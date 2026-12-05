@@ -1,16 +1,15 @@
-# 🔎 SearchEngineJump++ 搜索引擎快捷跳转++
+# 🔎 Search Engines Jumper 搜索引擎快捷跳转
 
 
-**🏷 Listing summary / 脚本摘要**
+**summary / 脚本摘要**
 
-🔎 Multi-engine jump bar with selection search, long-press and right-click actions, and image search. Vue 3 rebuild, bilingual UI.
-🔎 多引擎快捷跳转：划词即搜、长按 / 右键图片与链接、以图搜图。Vue3 重构，中英界面。
-
+🔎 Multi-engine jump bar with selection search, long-press and right-click actions, and image search.
+🔎 多引擎快捷跳转：划词搜索、长按 / 右键图片与链接、以图搜图。
 
 **Install / 安装**
 
 - https://github.com/sherlocknieh/search-engines-jumper/raw/main/dist/search-engines-jumper.user.js
-- https://greasyfork.org/zh-CN/scripts/602191
+- https://greasyfork.org/zh-CN/scripts/609227-search-engines-jumper
 
 ## 📷 Screenshots / 新版效果
 
@@ -35,17 +34,13 @@
 ![Link actions](docs/images/link-actions.png)
 
 
+## 🧬 Origin / 来源
+
+> Rebuilt with Vue 3 from MUTED64's SearchEngineJumpPlus, with numerous fixes and a much simpler, cleaner, faster UI.
+> Fork 自 MUTED64 的 [SearchEngineJumpPlus](https://github.com/MUTED64/SearchEngineJumpPlus)，使用 Vue 3 重构，修复诸多问题并大幅简化、美化与优化。
+
 
 ## 🛠 Development / 开发指南
 
 See [README-dev.md](./docs/README-dev.md) for the dev server, CSP debugging, build and release flow.
 开发环境、CSP 调试、构建与发布流程见 [README-dev.md](./docs/README-dev.md)。
-
-## 🧬 Origin / 来源
-
-> Rebuilt with Vue 3 from MUTED64's SearchEngineJumpPlus, with numerous fixes and a much simpler, cleaner, faster UI. MIT licensed.
-> Vue 3 重构自 MUTED64 的 [SearchEngineJumpPlus](https://github.com/MUTED64/SearchEngineJumpPlus)，修复诸多问题并大幅简化、美化与优化。MIT 许可。
-
-Repo / 仓库: https://github.com/sherlocknieh/search-engines-jumper
-
----
